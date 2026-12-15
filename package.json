@@ -81,10 +81,25 @@
     "rootDir": "src",
     "testRegex": ".*\\.spec\\.ts$",
     "transform": {
-      "^.+\\.(t|j)s$": "ts-jest"
+      "^.+\\.ts$": "ts-jest",
+      "^.+\\.js$": "<rootDir>/../test/helpers/esm-js-transformer.cjs"
     },
+    "transformIgnorePatterns": [
+      "node_modules[\\\\/](?!(@nestjs[\\\\/](config|jwt|passport))[\\\\/])"
+    ],
     "collectCoverageFrom": [
-      "**/*.(t|j)s"
+      "common/**/*.ts",
+      "modules/**/domain/**/*.ts",
+      "modules/**/application/**/*.ts",
+      "app.controller.ts",
+      "app.service.ts",
+      "!**/*.spec.ts",
+      "!common/decorators/current-user.decorator.ts",
+      "!**/*.dto.ts",
+      "!**/*.query.ts",
+      "!**/*.port.ts",
+      "!**/*.repository.ts",
+      "!**/*.interface.ts"
     ],
     "coverageDirectory": "../coverage",
     "testEnvironment": "node"

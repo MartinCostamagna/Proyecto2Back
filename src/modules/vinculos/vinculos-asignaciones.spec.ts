@@ -1,21 +1,54 @@
 import {
   DomainConflictError,
   DomainForbiddenError,
+  DomainNotFoundError,
   DomainRuleViolationError,
 } from '../../common/domain/domain-error';
 import { AuthenticatedUser } from '../../common/domain/authenticated-user';
 import { Asignacion } from '../asignaciones/domain/asignacion.entity';
 import { IAsignacionRepository } from '../asignaciones/domain/asignacion.repository';
 import { AsignarRutinaUseCase } from '../asignaciones/application/asignar-rutina.use-case';
+import { ObtenerAsignacionActivaUseCase } from '../asignaciones/application/obtener-asignacion-activa.use-case';
+import { Ejercicio } from '../ejercicios/domain/ejercicio.entity';
+import { IEjercicioRepository } from '../ejercicios/domain/ejercicio.repository';
 import { Rutina } from '../rutinas/domain/rutina.entity';
 import { IRutinaRepository } from '../rutinas/domain/rutina.repository';
 import { Usuario } from '../usuarios/domain/usuario.entity';
 import { IUsuarioRepository } from '../usuarios/domain/usuario.repository';
 import { AceptarVinculoUseCase } from './application/aceptar-vinculo.use-case';
 import { FinalizarVinculoUseCase } from './application/finalizar-vinculo.use-case';
+import { ListarVinculosUseCase } from './application/listar-vinculos.use-case';
 import { SolicitarVinculoUseCase } from './application/solicitar-vinculo.use-case';
 import { Vinculo } from './domain/vinculo.entity';
 import { IVinculoRepository } from './domain/vinculo.repository';
+
+class MemEjRepo implements IEjercicioRepository {
+  items = new Map<string, Ejercicio>();
+  async findAll() {
+    return Array.from(this.items.values());
+  }
+  async findById(id: string) {
+    return this.items.get(id) ?? null;
+  }
+  async findByIds(ids: string[]) {
+    return ids
+      .map((id) => this.items.get(id))
+      .filter((e): e is Ejercicio => !!e);
+  }
+  async findByNombreIgnoreCase() {
+    return null;
+  }
+  async isUsed() {
+    return false;
+  }
+  async usedIds() {
+    return new Set<string>();
+  }
+  async save(e: Ejercicio) {
+    this.items.set(e.id, e);
+    return e;
+  }
+}
 
 class MemVinculoRepo implements IVinculoRepository {
   items = new Map<string, Vinculo>();
@@ -299,5 +332,69 @@ describe('Vínculos y Asignaciones (US-10..US-14, RN-11..RN-15, RN-28..RN-32)', 
     });
     expect(a2.reemplazoAnterior).toBe(true);
     expect((await asigRepo.findById(a1.id))?.estado).toBe('FINALIZADA');
+  });
+
+  it('ListarVinculosUseCase y ObtenerAsignacionActivaUseCase retornan vistas enriquecidas y validan RN-32/404/403', async () => {
+    const ejRepo = new MemEjRepo();
+    const ej = Ejercicio.crear({
+      id: 'e1',
+      nombre: 'Sentadilla',
+      grupoMuscular: 'Piernas',
+      tipoRegistro: 'PESO_REPS',
+      creadorId: trainerAuth.id,
+    });
+    await ejRepo.save(ej);
+
+    const listarVinculos = new ListarVinculosUseCase(
+      vinculoRepo,
+      userRepo,
+      asigRepo,
+      rutinaRepo,
+    );
+    const obtenerActiva = new ObtenerAsignacionActivaUseCase(
+      asigRepo,
+      rutinaRepo,
+      ejRepo,
+      userRepo,
+    );
+
+    // No puede solicitar vínculo consigo mismo (RN-32) o con email inexistente
+    await expect(solicitar.execute(dualAuth, dualAuth.email)).rejects.toThrow(
+      DomainRuleViolationError,
+    );
+    await expect(
+      solicitar.execute(trainerAuth, 'noexiste@demo.com'),
+    ).rejects.toThrow(DomainNotFoundError);
+
+    const v = await solicitar.execute(trainerAuth, studentAuth.email);
+    await aceptar.execute(studentAuth, v.id);
+    await asignar.execute(trainerAuth, {
+      alumnoId: studentAuth.id,
+      rutinaId: rutinaTrainer.id,
+      fechaInicio: '2026-12-01',
+    });
+
+    const vistaEntrenador = await listarVinculos.execute(trainerAuth);
+    expect(vistaEntrenador.comoEntrenador).toHaveLength(1);
+    expect(vistaEntrenador.comoEntrenador[0].rutinaActivaNombre).toBe('Fuerza');
+
+    const vistaAlumno = await listarVinculos.execute(studentAuth);
+    expect(vistaAlumno.comoAlumno).toHaveLength(1);
+    expect(vistaAlumno.comoAlumno[0].entrenadorNombre).toBe('Laura Benítez');
+
+    const resActiva = await obtenerActiva.execute(studentAuth);
+    expect(resActiva.activa?.rutina.nombre).toBe('Fuerza');
+    expect(
+      resActiva.activa?.rutina.versionVigente.dias[0].detalles[0]
+        .ejercicioNombre,
+    ).toBe('Sentadilla');
+
+    await expect(obtenerActiva.execute(trainerAuth)).rejects.toThrow(
+      DomainForbiddenError,
+    );
+
+    // Dual sin asignación activa devuelve activa: null
+    const sinActiva = await obtenerActiva.execute(dualAuth);
+    expect(sinActiva.activa).toBeNull();
   });
 });

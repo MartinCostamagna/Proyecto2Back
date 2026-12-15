@@ -1,4 +1,7 @@
-import { DomainForbiddenError } from '../../common/domain/domain-error';
+import {
+  DomainForbiddenError,
+  DomainNotFoundError,
+} from '../../common/domain/domain-error';
 import { AuthenticatedUser } from '../../common/domain/authenticated-user';
 import { Ejercicio } from '../ejercicios/domain/ejercicio.entity';
 import { IEjercicioRepository } from '../ejercicios/domain/ejercicio.repository';
@@ -7,6 +10,7 @@ import { SesionEntrenamiento } from '../sesiones/domain/sesion.entity';
 import { ISesionRepository } from '../sesiones/domain/sesion.repository';
 import { IVinculoRepository } from '../vinculos/domain/vinculo.repository';
 import { ConsultarEvolucionUseCase } from './application/consultar-evolucion.use-case';
+import { ListarEjerciciosEvolucionUseCase } from './application/listar-ejercicios-evolucion.use-case';
 import { CalculadorEvolucionService } from './domain/calculador-evolucion.service';
 import { EpleyFormula1RM } from './domain/epley-formula-1rm';
 
@@ -193,5 +197,187 @@ describe('Evolución y Métricas (US-22, US-23, RN-24..RN-27)', () => {
       alumnoId: 'a1',
     });
     expect(ok.ejercicioId).toBe(ej.id);
+  });
+
+  it('ListarEjerciciosEvolucionUseCase, tipo TIEMPO y casos límite de EpleyFormula1RM', async () => {
+    expect(formula.calcular(0, 10)).toBeNull();
+    expect(formula.calcular(60, 0)).toBeNull();
+    expect(formula.calcular(60, 13)).toBeNull();
+    expect(formula.calcular(100, 6)).toBe(120);
+
+    const sesRepo = new MemSesionRepo();
+    const ejRepo = new MemEjRepo();
+    const vincRepo = new MemVincRepo();
+
+    const ejTiempo = Ejercicio.crear({
+      nombre: 'Plancha',
+      grupoMuscular: 'Core',
+      tipoRegistro: 'TIEMPO',
+      creadorId: 't1',
+    });
+    await ejRepo.save(ejTiempo);
+
+    const rutina = Rutina.crear({
+      nombre: 'Core',
+      creadorId: 't1',
+      dias: [
+        {
+          nombre: 'A',
+          orden: 1,
+          detalles: [
+            {
+              ejercicioId: ejTiempo.id,
+              orden: 1,
+              series: 2,
+              repeticionesObjetivo: 45,
+            },
+          ],
+        },
+      ],
+    });
+    const dia = rutina.obtenerVersionVigente().dias[0];
+
+    const s1 = SesionEntrenamiento.iniciar({
+      alumnoId: 'a1',
+      asignacionId: 'as1',
+      rutinaId: rutina.id,
+      versionRutinaId: rutina.obtenerVersionVigente().id,
+      numeroVersion: 1,
+      dia,
+      fechaInicio: new Date('2026-12-01T18:00:00Z'),
+    });
+    s1.registrarSerie('a1', ejTiempo, { repeticiones: 45 });
+    s1.finalizar('a1', new Date('2026-12-01T18:30:00Z'));
+
+    const s2 = SesionEntrenamiento.iniciar({
+      alumnoId: 'a1',
+      asignacionId: 'as1',
+      rutinaId: rutina.id,
+      versionRutinaId: rutina.obtenerVersionVigente().id,
+      numeroVersion: 1,
+      dia,
+      fechaInicio: new Date('2026-12-08T18:00:00Z'),
+    });
+    s2.registrarSerie('a1', ejTiempo, { repeticiones: 60 });
+    s2.finalizar('a1', new Date('2026-12-08T18:30:00Z'));
+
+    await sesRepo.save(s1);
+    await sesRepo.save(s2);
+
+    const listarUC = new ListarEjerciciosEvolucionUseCase(
+      sesRepo,
+      ejRepo,
+      vincRepo,
+    );
+    const consultarUC = new ConsultarEvolucionUseCase(
+      sesRepo,
+      ejRepo,
+      vincRepo,
+      calculador,
+    );
+    const alumno: AuthenticatedUser = {
+      id: 'a1',
+      email: 'a1@demo.com',
+      roles: ['ALUMNO'],
+      jti: '1',
+    };
+
+    const lista = await listarUC.execute(alumno);
+    expect(lista).toHaveLength(1);
+    expect(lista[0].tipoRegistro).toBe('TIEMPO');
+
+    const evolTiempo = await consultarUC.execute(alumno, {
+      ejercicioId: ejTiempo.id,
+    });
+    expect(evolTiempo.resumen.mejorDuracionHistoricaSegundos).toBe(60);
+    expect(evolTiempo.resumen.totalRecords).toBe(1);
+
+    await expect(
+      consultarUC.execute(alumno, { ejercicioId: 'inexistente' }),
+    ).rejects.toThrow(DomainNotFoundError);
+
+    const soloEntrenador: AuthenticatedUser = {
+      id: 't1',
+      email: 't@demo.com',
+      roles: ['ENTRENADOR'],
+      jti: '2',
+    };
+    await expect(listarUC.execute(soloEntrenador)).rejects.toThrow(
+      DomainForbiddenError,
+    );
+    vincRepo.active = false;
+    await expect(listarUC.execute(soloEntrenador, 'a1')).rejects.toThrow(
+      DomainForbiddenError,
+    );
+    vincRepo.active = true;
+    expect(await listarUC.execute(soloEntrenador, 'a1')).toHaveLength(1);
+    expect(await listarUC.execute(soloEntrenador, 'sin-sesiones')).toEqual([]);
+  });
+
+  it('Rendimiento: calcula evolución sobre 10.000 series por debajo de 1.500 ms', () => {
+    const ej = Ejercicio.crear({
+      nombre: 'Sentadilla',
+      grupoMuscular: 'Piernas',
+      tipoRegistro: 'PESO_REPS',
+      creadorId: 't1',
+    });
+    const rutina = Rutina.crear({
+      nombre: 'Volumen',
+      creadorId: 't1',
+      dias: [
+        {
+          nombre: 'A',
+          orden: 1,
+          detalles: [
+            {
+              ejercicioId: ej.id,
+              orden: 1,
+              series: 5,
+              repeticionesObjetivo: 5,
+            },
+          ],
+        },
+      ],
+    });
+    const vigente = rutina.obtenerVersionVigente();
+    const dia = vigente.dias[0];
+
+    const sesiones: SesionEntrenamiento[] = [];
+    for (let i = 0; i < 2000; i++) {
+      const inicio = new Date(2025, 0, 1 + i, 18, 0, 0);
+      const fin = new Date(2025, 0, 1 + i, 19, 0, 0);
+      const series = Array.from({ length: 5 }, (_, idx) => ({
+        id: `s-${i}-${idx}`,
+        ejercicioId: ej.id,
+        numeroSerie: idx + 1,
+        pesoKg: 80 + ((i + idx) % 40),
+        repeticiones: 5 + (idx % 6),
+      }));
+      sesiones.push(
+        SesionEntrenamiento.reconstituir({
+          id: `ses-${i}`,
+          alumnoId: 'a1',
+          asignacionId: 'as1',
+          rutinaId: rutina.id,
+          versionRutinaId: vigente.id,
+          numeroVersion: 1,
+          diaRutinaId: dia.id,
+          diaNombre: dia.nombre,
+          fechaInicio: inicio,
+          fechaFin: fin,
+          estado: 'FINALIZADA',
+          planificados: [],
+          series,
+        }),
+      );
+    }
+
+    const t0 = performance.now();
+    const res = calculador.calcular(ej, sesiones);
+    const elapsedMs = Math.round((performance.now() - t0) * 100) / 100;
+    console.info(`[PERF-10K] 10.000 series procesadas en ${elapsedMs} ms`);
+
+    expect(res.resumen.totalSesiones).toBe(2000);
+    expect(elapsedMs).toBeLessThan(1500);
   });
 });
