@@ -1,0 +1,82 @@
+import { Inject, Injectable } from '@nestjs/common';
+import { AuthenticatedUser } from '../../../common/domain/authenticated-user';
+import {
+  DomainForbiddenError,
+  DomainNotFoundError,
+  DomainRuleViolationError,
+} from '../../../common/domain/domain-error';
+import {
+  EJERCICIO_REPOSITORY,
+  IEjercicioRepository,
+} from '../../ejercicios/domain/ejercicio.repository';
+import { DiaRutinaInput, Rutina } from '../domain/rutina.entity';
+import {
+  IRutinaRepository,
+  RUTINA_REPOSITORY,
+} from '../domain/rutina.repository';
+
+export interface CrearRutinaCommand {
+  nombre: string;
+  dias: DiaRutinaInput[];
+}
+
+@Injectable()
+export class CrearRutinaUseCase {
+  constructor(
+    @Inject(RUTINA_REPOSITORY)
+    private readonly rutinaRepo: IRutinaRepository,
+    @Inject(EJERCICIO_REPOSITORY)
+    private readonly ejercicioRepo: IEjercicioRepository,
+  ) {}
+
+  async execute(actor: AuthenticatedUser, cmd: CrearRutinaCommand) {
+    if (!actor.roles.includes('ENTRENADOR')) {
+      throw new DomainForbiddenError(
+        'Solo un usuario con rol de entrenador puede diseñar rutinas.',
+      );
+    }
+
+    const exerciseIds = Array.from(
+      new Set(
+        (cmd.dias ?? []).flatMap((d) =>
+          (d.detalles ?? []).map((det) => det.ejercicioId).filter(Boolean),
+        ),
+      ),
+    );
+
+    if (exerciseIds.length > 0) {
+      const ejercicios = await this.ejercicioRepo.findByIds(exerciseIds);
+      const map = new Map(ejercicios.map((e) => [e.id, e]));
+      for (const id of exerciseIds) {
+        const ej = map.get(id);
+        if (!ej) {
+          throw new DomainNotFoundError(`El ejercicio ${id} no existe.`);
+        }
+        if (!ej.estaActivo()) {
+          throw new DomainRuleViolationError(
+            `El ejercicio "${ej.nombre}" está dado de baja y no puede usarse en nuevas rutinas (RN-04).`,
+          );
+        }
+      }
+    }
+
+    const rutina = Rutina.crear({
+      nombre: cmd.nombre,
+      creadorId: actor.id,
+      dias: cmd.dias,
+    });
+
+    const saved = await this.rutinaRepo.save(rutina);
+    const vigente = saved.obtenerVersionVigente();
+    return {
+      id: saved.id,
+      nombre: saved.nombre,
+      creadorId: saved.creadorId,
+      versionVigente: vigente.numeroVersion,
+      totalVersiones: saved.versiones.length,
+      asignacionesActivas: 0,
+      yaFueAsignada: false,
+      dias: vigente.dias,
+    };
+  }
+}
