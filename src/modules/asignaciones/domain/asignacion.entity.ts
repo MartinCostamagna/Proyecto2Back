@@ -17,7 +17,7 @@ export interface AsignacionProps {
 const ISO_DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
- * Aggregate root representing a temporal routine assignment to a student (RN-11..RN-15).
+ * Aggregate root representing a temporal routine assignment to a student (RN-13..RN-17).
  */
 export class Asignacion {
   private constructor(private readonly props: AsignacionProps) {}
@@ -36,19 +36,19 @@ export class Asignacion {
 
     if (!fechaInicio || !ISO_DATE_REGEX.test(fechaInicio)) {
       throw new DomainRuleViolationError(
-        'La asignación debe tener una fecha de inicio válida (YYYY-MM-DD) (RN-14).',
+        'La asignación debe tener una fecha de inicio válida (YYYY-MM-DD) (RN-16).',
       );
     }
 
     if (fechaFin) {
       if (!ISO_DATE_REGEX.test(fechaFin)) {
         throw new DomainRuleViolationError(
-          'La fecha de fin debe tener formato YYYY-MM-DD (RN-14).',
+          'La fecha de fin debe tener formato YYYY-MM-DD (RN-16).',
         );
       }
       if (fechaFin < fechaInicio) {
         throw new DomainRuleViolationError(
-          'La fecha de fin no puede ser anterior a la fecha de inicio (RN-14).',
+          'La fecha de fin no puede ser anterior a la fecha de inicio (RN-16).',
         );
       }
     }

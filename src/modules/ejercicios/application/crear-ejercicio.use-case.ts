@@ -30,7 +30,7 @@ export class CrearEjercicioUseCase {
   ): Promise<Ejercicio> {
     if (!actor.roles.includes('ENTRENADOR')) {
       throw new DomainForbiddenError(
-        'Solo un usuario con rol de entrenador puede crear ejercicios (RN-45).',
+        'Solo un usuario con rol de entrenador puede crear ejercicios (RN-05).',
       );
     }
 

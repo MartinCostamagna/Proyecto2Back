@@ -76,7 +76,7 @@ export class TypeOrmSesionRepository implements ISesionRepository {
         { where: { sesionId: sesion.id } },
       );
 
-      // RN-34: Ejercicios planificados are created once at session start and stay immutable.
+      // RN-36: Ejercicios planificados are created once at session start and stay immutable.
       if (existingPlanCount === 0 && sesion.planificados.length > 0) {
         const planOrm = sesion.planificados.map((p) => {
           const orm = new EjercicioPlanificadoOrmEntity();

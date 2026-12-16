@@ -24,7 +24,7 @@ export interface EjercicioProps {
 }
 
 /**
- * Aggregate root for the global Exercise Catalog (RN-01..RN-04, RN-45, RN-46).
+ * Aggregate root for the global Exercise Catalog (RN-01..RN-04, RN-05, RN-06).
  */
 export class Ejercicio {
   private constructor(private readonly props: EjercicioProps) {}
@@ -112,7 +112,7 @@ export class Ejercicio {
 
   /**
    * Edits exercise details.
-   * Enforces RN-46: tipoRegistro cannot be modified once the exercise is referenced
+   * Enforces RN-06: tipoRegistro cannot be modified once the exercise is referenced
    * by routine details or recorded sets.
    */
   editar(
@@ -160,7 +160,7 @@ export class Ejercicio {
       }
       if (enUso) {
         throw new DomainConflictError(
-          'No se puede modificar el tipo de registro porque el ejercicio ya tiene series registradas o detalles de rutina asociados (RN-46).',
+          'No se puede modificar el tipo de registro porque el ejercicio ya tiene series registradas o detalles de rutina asociados (RN-06).',
         );
       }
       this.props.tipoRegistro = cambios.tipoRegistro;

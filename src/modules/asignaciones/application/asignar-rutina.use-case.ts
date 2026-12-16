@@ -45,7 +45,7 @@ export class AsignarRutinaUseCase {
   async execute(actor: AuthenticatedUser, cmd: AsignarRutinaCommand) {
     if (!actor.roles.includes('ENTRENADOR')) {
       throw new DomainForbiddenError(
-        'Solo un usuario con rol de entrenador puede asignar rutinas (RN-12).',
+        'Solo un usuario con rol de entrenador puede asignar rutinas (RN-14).',
       );
     }
 
@@ -55,7 +55,7 @@ export class AsignarRutinaUseCase {
     }
     if (rutina.creadorId !== actor.id) {
       throw new DomainForbiddenError(
-        'Solo puede asignar rutinas propias (RN-12).',
+        'Solo puede asignar rutinas propias (RN-14).',
       );
     }
 
@@ -63,7 +63,7 @@ export class AsignarRutinaUseCase {
     if (esAutogestion) {
       if (!actor.roles.includes('ALUMNO')) {
         throw new DomainForbiddenError(
-          'Para asignarse una rutina en modo autogestión debe tener ambos roles: entrenador y alumno (RN-13).',
+          'Para asignarse una rutina en modo autogestión debe tener ambos roles: entrenador y alumno (RN-15).',
         );
       }
     } else {
@@ -80,7 +80,7 @@ export class AsignarRutinaUseCase {
       );
       if (!vinculado) {
         throw new DomainForbiddenError(
-          'Solo puede asignar rutinas a alumnos con vínculo activo (RN-12).',
+          'Solo puede asignar rutinas a alumnos con vínculo activo (RN-14).',
         );
       }
     }

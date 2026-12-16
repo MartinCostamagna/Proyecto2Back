@@ -1,11 +1,18 @@
+import { ConfigService } from '@nestjs/config';
+import { JwtService } from '@nestjs/jwt';
 import {
   DomainConflictError,
+  DomainNotFoundError,
   DomainRuleViolationError,
   DomainUnauthorizedError,
 } from '../../common/domain/domain-error';
 import { CerrarSesionUseCase } from './application/cerrar-sesion.use-case';
 import { IniciarSesionUseCase } from './application/iniciar-sesion.use-case';
+import { ObtenerPerfilUseCase } from './application/obtener-perfil.use-case';
 import { RegistrarUsuarioUseCase } from './application/registrar-usuario.use-case';
+import { BcryptPasswordHasher } from './infrastructure/bcrypt-password-hasher';
+import { JwtTokenService } from './infrastructure/jwt-token.service';
+import { JwtStrategy } from './infrastructure/jwt.strategy';
 import { IPasswordHasher } from './domain/password-hasher.port';
 import { ITokenRevocationRepository } from './domain/token-revocation.repository';
 import { ITokenService } from './domain/token-service.port';
@@ -188,5 +195,79 @@ describe('Auth & Usuarios (US-01, US-24, US-25, RN-47..RN-52)', () => {
       jti: 'token-jti-1',
     });
     expect(await revocationRepo.isRevoked('token-jti-1')).toBe(true);
+  });
+
+  it('ObtenerPerfilUseCase retorna perfil público y lanza NotFound si no existe', async () => {
+    const obtenerPerfil = new ObtenerPerfilUseCase(usuarioRepo);
+    const created = await registrar.execute({
+      nombre: 'Diego',
+      apellido: 'Ponce',
+      fechaNacimiento: '1994-03-20',
+      email: 'diego@demo.com',
+      password: 'password123',
+      roles: ['ALUMNO'],
+    });
+
+    const perfil = await obtenerPerfil.execute(created.id);
+    expect(perfil.email).toBe('diego@demo.com');
+    expect(perfil.nombre).toBe('Diego');
+    expect(perfil.apellido).toBe('Ponce');
+
+    await expect(obtenerPerfil.execute('inexistente')).rejects.toThrow(
+      DomainNotFoundError,
+    );
+  });
+
+  it('JwtStrategy valida tokens vigentes y rechaza tokens inválidos o revocados', async () => {
+    const config = new ConfigService({ JWT_SECRET: 'test-secret' });
+    const strategy = new JwtStrategy(config, revocationRepo);
+
+    const valid = await strategy.validate({
+      sub: 'u1',
+      email: 'laura@demo.com',
+      roles: ['ENTRENADOR'],
+      jti: 'jti-ok',
+    });
+    expect(valid.id).toBe('u1');
+
+    await expect(
+      strategy.validate({
+        sub: '',
+        email: 'x@demo.com',
+        roles: ['ALUMNO'],
+        jti: '',
+      }),
+    ).rejects.toThrow(DomainUnauthorizedError);
+
+    await revocationRepo.revoke('jti-ok');
+    await expect(
+      strategy.validate({
+        sub: 'u1',
+        email: 'laura@demo.com',
+        roles: ['ENTRENADOR'],
+        jti: 'jti-ok',
+      }),
+    ).rejects.toThrow(DomainUnauthorizedError);
+  });
+
+  it('BcryptPasswordHasher y JwtTokenService generan y verifican credenciales reales', async () => {
+    const hasher = new BcryptPasswordHasher();
+    const hash = await hasher.hash('MiClaveSegura1');
+    expect(hash).not.toBe('MiClaveSegura1');
+    expect(await hasher.compare('MiClaveSegura1', hash)).toBe(true);
+    expect(await hasher.compare('otra', hash)).toBe(false);
+
+    const jwtService = new JwtService({ secret: 'test-secret' });
+    const tokenSvc = new JwtTokenService(jwtService);
+    const token = await tokenSvc.sign({
+      sub: 'u-jwt',
+      email: 'u@demo.com',
+      roles: ['ALUMNO'],
+    });
+    const decoded = await jwtService.verifyAsync<{ sub: string; jti: string }>(
+      token,
+    );
+    expect(decoded.sub).toBe('u-jwt');
+    expect(typeof decoded.jti).toBe('string');
   });
 });

@@ -21,7 +21,7 @@ function todayIso(): string {
 }
 
 /**
- * Aggregate root representing the explicit Entrenador–Alumno relationship (RN-28..RN-32).
+ * Aggregate root representing the explicit Entrenador–Alumno relationship (RN-30..RN-34).
  */
 export class Vinculo {
   private constructor(private readonly props: VinculoProps) {}
@@ -40,7 +40,7 @@ export class Vinculo {
     }
     if (params.entrenadorId === params.alumnoId) {
       throw new DomainRuleViolationError(
-        'En modo autogestión no se crea vínculo consigo mismo (RN-32).',
+        'En modo autogestión no se crea vínculo consigo mismo (RN-34).',
       );
     }
 

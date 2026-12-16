@@ -43,14 +43,14 @@ export class IniciarSesionEntrenamientoUseCase {
     );
     if (sesionEnCurso) {
       throw new DomainConflictError(
-        'Ya tiene una sesión de entrenamiento en curso (RN-17).',
+        'Ya tiene una sesión de entrenamiento en curso (RN-19).',
       );
     }
 
     const asignacion = await this.asignacionRepo.findActiveByAlumno(actor.id);
     if (!asignacion) {
       throw new DomainRuleViolationError(
-        'No tiene una asignación de rutina vigente para iniciar una sesión (RN-16).',
+        'No tiene una asignación de rutina vigente para iniciar una sesión (RN-18).',
       );
     }
 
@@ -63,7 +63,7 @@ export class IniciarSesionEntrenamientoUseCase {
     const dia = vigente.dias.find((d) => d.id === diaRutinaId);
     if (!dia) {
       throw new DomainRuleViolationError(
-        'El día seleccionado no pertenece a la versión vigente de la rutina asignada (RN-16).',
+        'El día seleccionado no pertenece a la versión vigente de la rutina asignada (RN-18).',
       );
     }
 

@@ -35,7 +35,7 @@ export interface ResultadoEvolucion {
 }
 
 /**
- * Pure Domain Service deriving exercise progression on demand from finished sessions (RN-24..RN-26).
+ * Pure Domain Service deriving exercise progression on demand from finished sessions (RN-26..RN-28).
  */
 @Injectable()
 export class CalculadorEvolucionService {
@@ -48,7 +48,7 @@ export class CalculadorEvolucionService {
     ejercicio: Ejercicio,
     sesiones: SesionEntrenamiento[],
   ): ResultadoEvolucion {
-    // RN-24: Exclusively finished sessions ordered chronologically.
+    // RN-26: Exclusively finished sessions ordered chronologically.
     const finalizadas = sesiones
       .filter((s) => s.estaFinalizada())
       .sort((a, b) => a.fechaInicio.getTime() - b.fechaInicio.getTime());
@@ -102,7 +102,7 @@ export class CalculadorEvolucionService {
         }
       }
 
-      // RN-26: PR when estimated 1RM or max load strictly exceeds all prior values.
+      // RN-28: PR when estimated 1RM or max load strictly exceeds all prior values.
       const superaCarga = previoMaxCarga >= 0 && cargaMaxima > previoMaxCarga;
       const supera1RM =
         mejor1RM !== null && previoMax1RM >= 0 && mejor1RM > previoMax1RM;

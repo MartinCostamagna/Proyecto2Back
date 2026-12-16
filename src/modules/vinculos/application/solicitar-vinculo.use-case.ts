@@ -41,7 +41,7 @@ export class SolicitarVinculoUseCase {
 
     if (alumno.id === actor.id) {
       throw new DomainRuleViolationError(
-        'No se requiere vínculo en modo autogestión (RN-32).',
+        'No se requiere vínculo en modo autogestión (RN-34).',
       );
     }
 
@@ -57,7 +57,7 @@ export class SolicitarVinculoUseCase {
     );
     if (existente) {
       throw new DomainConflictError(
-        'Ya existe un vínculo pendiente o activo con ese alumno (RN-29).',
+        'Ya existe un vínculo pendiente o activo con ese alumno (RN-31).',
       );
     }
 

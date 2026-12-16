@@ -37,7 +37,7 @@ export class ConsultarHistorialSesionesUseCase {
     } else {
       if (!actor.roles.includes('ENTRENADOR')) {
         throw new DomainForbiddenError(
-          'Solo un entrenador con vínculo activo puede consultar el historial de otro alumno (RN-27).',
+          'Solo un entrenador con vínculo activo puede consultar el historial de otro alumno (RN-29).',
         );
       }
       const vinculado = await this.vinculoRepo.hasActiveLink(
@@ -46,7 +46,7 @@ export class ConsultarHistorialSesionesUseCase {
       );
       if (!vinculado) {
         throw new DomainForbiddenError(
-          'Solo puede consultar el historial de alumnos con vínculo activo (RN-27, US-20).',
+          'Solo puede consultar el historial de alumnos con vínculo activo (RN-29, US-20).',
         );
       }
     }

@@ -28,7 +28,7 @@ export class FinalizarVinculoUseCase {
     vinculo.finalizar(actor.id);
     const saved = await this.vinculoRepo.save(vinculo);
 
-    // RN-31: Al finalizar un vínculo se finalizan las asignaciones que dependían de él.
+    // RN-33: Al finalizar un vínculo se finalizan las asignaciones que dependían de él.
     await this.asignacionRepo.finalizeActiveByAlumnoAndAsignador(
       saved.alumnoId,
       saved.entrenadorId,

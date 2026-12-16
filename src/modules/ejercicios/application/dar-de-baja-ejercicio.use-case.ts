@@ -23,7 +23,7 @@ export class DarDeBajaEjercicioUseCase {
   ): Promise<Ejercicio> {
     if (!actor.roles.includes('ENTRENADOR')) {
       throw new DomainForbiddenError(
-        'Solo un usuario con rol de entrenador puede dar de baja ejercicios (RN-45).',
+        'Solo un usuario con rol de entrenador puede dar de baja ejercicios (RN-05).',
       );
     }
 
