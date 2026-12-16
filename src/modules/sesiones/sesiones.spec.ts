@@ -159,7 +159,7 @@ class MemVincRepo implements IVinculoRepository {
   }
 }
 
-describe('Sesiones de Entrenamiento (US-15..US-21, RN-16..RN-23, RN-33..RN-36, RN-43..RN-44)', () => {
+describe('Sesiones de Entrenamiento (US-15..US-21, RN-18..RN-25, RN-35..RN-38, RN-45..RN-46)', () => {
   const ejPeso = Ejercicio.crear({
     nombre: 'Press de banca',
     grupoMuscular: 'Pecho',
@@ -213,7 +213,7 @@ describe('Sesiones de Entrenamiento (US-15..US-21, RN-16..RN-23, RN-33..RN-36, R
     ],
   });
 
-  it('RN-33, RN-34 y RN-23: copia la prescripción al iniciar y es inmune a ediciones futuras de la rutina', () => {
+  it('RN-35, RN-36 y RN-25: copia la prescripción al iniciar y es inmune a ediciones futuras de la rutina', () => {
     const vigente = rutina.obtenerVersionVigente();
     const sesion = SesionEntrenamiento.iniciar({
       alumnoId: 'alumno-1',
@@ -251,7 +251,7 @@ describe('Sesiones de Entrenamiento (US-15..US-21, RN-16..RN-23, RN-33..RN-36, R
     expect(sesion.planificados[0].seriesObjetivo).toBe(3);
   });
 
-  it('RN-19, RN-20, RN-21, RN-43 y RN-44: valida series, soporta ejercicios no previstos y renumera al eliminar', () => {
+  it('RN-21, RN-22, RN-23, RN-45 y RN-46: valida series, soporta ejercicios no previstos y renumera al eliminar', () => {
     const vigente = rutina.obtenerVersionVigente();
     const sesion = SesionEntrenamiento.iniciar({
       alumnoId: 'alumno-1',
@@ -262,7 +262,7 @@ describe('Sesiones de Entrenamiento (US-15..US-21, RN-16..RN-23, RN-33..RN-36, R
       dia: vigente.dias[0],
     });
 
-    // Rechaza peso negativo o repeticiones <= 0 (RN-20)
+    // Rechaza peso negativo o repeticiones <= 0 (RN-22)
     expect(() =>
       sesion.registrarSerie('alumno-1', ejPeso, {
         pesoKg: -5,
@@ -276,7 +276,7 @@ describe('Sesiones de Entrenamiento (US-15..US-21, RN-16..RN-23, RN-33..RN-36, R
       }),
     ).toThrow(DomainRuleViolationError);
 
-    // Rechaza ejercicio dado de baja (RN-04, RN-43)
+    // Rechaza ejercicio dado de baja (RN-04, RN-45)
     expect(() =>
       sesion.registrarSerie('alumno-1', ejBaja, {
         pesoKg: 20,
@@ -298,7 +298,7 @@ describe('Sesiones de Entrenamiento (US-15..US-21, RN-16..RN-23, RN-33..RN-36, R
     sesion.eliminarSerie('alumno-1', s1.id);
     expect(sesion.series.find((x) => x.id === s2.id)?.numeroSerie).toBe(1);
 
-    // Ejercicio no previsto (RN-43, RN-44)
+    // Ejercicio no previsto (RN-45, RN-46)
     sesion.registrarSerie('alumno-1', ejExtra, {
       pesoKg: 14,
       repeticiones: 12,
@@ -306,7 +306,7 @@ describe('Sesiones de Entrenamiento (US-15..US-21, RN-16..RN-23, RN-33..RN-36, R
     expect(sesion.obtenerEjerciciosNoPrevistosIds()).toEqual([ejExtra.id]);
   });
 
-  it('RN-18 y RN-22: finalizar sesión es irreversible e impide modificaciones posteriores', () => {
+  it('RN-20 y RN-24: finalizar sesión es irreversible e impide modificaciones posteriores', () => {
     const inicio = new Date('2026-12-15T18:00:00Z');
     const vigente = rutina.obtenerVersionVigente();
     const sesion = SesionEntrenamiento.iniciar({
@@ -334,7 +334,7 @@ describe('Sesiones de Entrenamiento (US-15..US-21, RN-16..RN-23, RN-33..RN-36, R
     ).toThrow(DomainConflictError);
   });
 
-  it('Casos de uso de sesiones: iniciar, registrar TIEMPO y peso corporal (0 kg), editar, eliminar, finalizar, historial y detalle (RN-16..23, RN-27)', async () => {
+  it('Casos de uso de sesiones: iniciar, registrar TIEMPO y peso corporal (0 kg), editar, eliminar, finalizar, historial y detalle (RN-18..23, RN-29)', async () => {
     const sesRepo = new MemSesionRepo();
     const asigRepo = new MemAsigRepo();
     const rutRepo = new MemRutRepo();
@@ -396,7 +396,7 @@ describe('Sesiones de Entrenamiento (US-15..US-21, RN-16..RN-23, RN-33..RN-36, R
 
     const diaId = rutina.obtenerVersionVigente().dias[0].id;
 
-    // Sin asignación activa -> error RN-16
+    // Sin asignación activa -> error RN-18
     await expect(iniciarUC.execute(alumnoAuth, diaId)).rejects.toThrow(
       DomainRuleViolationError,
     );
@@ -413,7 +413,7 @@ describe('Sesiones de Entrenamiento (US-15..US-21, RN-16..RN-23, RN-33..RN-36, R
     const sesion = await iniciarUC.execute(alumnoAuth, diaId);
     expect(sesion.estado).toBe('EN_CURSO');
 
-    // No puede iniciar segunda sesión en curso (RN-17)
+    // No puede iniciar segunda sesión en curso (RN-19)
     await expect(iniciarUC.execute(alumnoAuth, diaId)).rejects.toThrow(
       DomainConflictError,
     );
@@ -453,7 +453,7 @@ describe('Sesiones de Entrenamiento (US-15..US-21, RN-16..RN-23, RN-33..RN-36, R
     expect(hist).toHaveLength(1);
     expect(hist[0].volumenTotalKg).toBe(600);
 
-    // Entrenador sin vínculo rechazado (RN-27) y con vínculo autorizado
+    // Entrenador sin vínculo rechazado (RN-29) y con vínculo autorizado
     await expect(detalleUC.execute(trainerAuth, sesion.id)).rejects.toThrow(
       DomainForbiddenError,
     );

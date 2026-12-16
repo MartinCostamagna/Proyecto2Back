@@ -97,7 +97,7 @@ const student: AuthenticatedUser = {
   jti: 'j3',
 };
 
-describe('Ejercicios (US-02..US-05, RN-01..RN-04, RN-45, RN-46)', () => {
+describe('Ejercicios (US-02..US-05, RN-01..RN-06)', () => {
   let repo: InMemoryEjercicioRepo;
   let crear: CrearEjercicioUseCase;
   let editar: EditarEjercicioUseCase;
@@ -110,7 +110,7 @@ describe('Ejercicios (US-02..US-05, RN-01..RN-04, RN-45, RN-46)', () => {
     baja = new DarDeBajaEjercicioUseCase(repo);
   });
 
-  it('RN-01 y RN-45: entrenador crea ejercicio y rechaza duplicado o alumno', async () => {
+  it('RN-01 y RN-05: entrenador crea ejercicio y rechaza duplicado o alumno', async () => {
     const ej = await crear.execute(trainerA, {
       nombre: 'Press de banca',
       grupoMuscular: 'Pecho',
@@ -135,7 +135,7 @@ describe('Ejercicios (US-02..US-05, RN-01..RN-04, RN-45, RN-46)', () => {
     ).rejects.toThrow(DomainForbiddenError);
   });
 
-  it('RN-45 y RN-46: otro entrenador puede editar, pero no cambiar tipoRegistro si ya está en uso', async () => {
+  it('RN-05 y RN-06: otro entrenador puede editar, pero no cambiar tipoRegistro si ya está en uso', async () => {
     const ej = await crear.execute(trainerA, {
       nombre: 'Plancha',
       grupoMuscular: 'Core',

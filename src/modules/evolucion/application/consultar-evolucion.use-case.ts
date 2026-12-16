@@ -45,7 +45,7 @@ export class ConsultarEvolucionUseCase {
     } else {
       if (!actor.roles.includes('ENTRENADOR')) {
         throw new DomainForbiddenError(
-          'Solo un entrenador puede consultar la evolución de sus alumnos (RN-27).',
+          'Solo un entrenador puede consultar la evolución de sus alumnos (RN-29).',
         );
       }
       const vinculado = await this.vinculoRepo.hasActiveLink(
@@ -54,7 +54,7 @@ export class ConsultarEvolucionUseCase {
       );
       if (!vinculado) {
         throw new DomainForbiddenError(
-          'Solo puede consultar la evolución de alumnos con vínculo activo (RN-27).',
+          'Solo puede consultar la evolución de alumnos con vínculo activo (RN-29).',
         );
       }
     }

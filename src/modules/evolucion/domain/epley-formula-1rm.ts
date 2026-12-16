@@ -1,7 +1,7 @@
 import { IFormula1RM } from './formula-1rm.interface';
 
 /**
- * Epley 1RM estimation formula (RN-25): peso * (1 + reps / 30).
+ * Epley 1RM estimation formula (RN-27): peso * (1 + reps / 30).
  * Restricted to sets with peso > 0 and reps <= 12 to preserve estimation accuracy.
  */
 export class EpleyFormula1RM implements IFormula1RM {

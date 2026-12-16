@@ -84,11 +84,11 @@ class MemVincRepo implements IVinculoRepository {
   }
 }
 
-describe('Evolución y Métricas (US-22, US-23, RN-24..RN-27)', () => {
+describe('Evolución y Métricas (US-22, US-23, RN-26..RN-29)', () => {
   const formula = new EpleyFormula1RM();
   const calculador = new CalculadorEvolucionService(formula);
 
-  it('RN-24, RN-25 y RN-26: ignora sesiones en curso, calcula Epley hasta 12 reps y detecta PRs', () => {
+  it('RN-26, RN-27 y RN-28: ignora sesiones en curso, calcula Epley hasta 12 reps y detecta PRs', () => {
     const ej = Ejercicio.crear({
       nombre: 'Press de banca',
       grupoMuscular: 'Pecho',
@@ -136,7 +136,7 @@ describe('Evolución y Métricas (US-22, US-23, RN-24..RN-27)', () => {
       dia,
       fechaInicio: new Date('2026-12-08T18:00:00Z'),
     });
-    // 15 reps > 12 no entra al cálculo de Epley (RN-25), pero carga 70 supera carga máxima (RN-26)
+    // 15 reps > 12 no entra al cálculo de Epley (RN-27), pero carga 70 supera carga máxima (RN-28)
     s2.registrarSerie('a1', ej, { pesoKg: 50, repeticiones: 15 });
     s2.registrarSerie('a1', ej, { pesoKg: 70, repeticiones: 5 }); // 1RM = 81.7 -> PR
     s2.finalizar('a1', new Date('2026-12-08T19:00:00Z'));
@@ -150,7 +150,7 @@ describe('Evolución y Métricas (US-22, US-23, RN-24..RN-27)', () => {
       dia,
       fechaInicio: new Date('2026-12-15T18:00:00Z'),
     });
-    sEnCurso.registrarSerie('a1', ej, { pesoKg: 120, repeticiones: 5 }); // no finalizada -> ignorada (RN-24)
+    sEnCurso.registrarSerie('a1', ej, { pesoKg: 120, repeticiones: 5 }); // no finalizada -> ignorada (RN-26)
 
     const res = calculador.calcular(ej, [s1, s2, sEnCurso]);
     expect(res.resumen.totalSesiones).toBe(2);
@@ -161,7 +161,7 @@ describe('Evolución y Métricas (US-22, US-23, RN-24..RN-27)', () => {
     expect(res.puntos[1].esRecordPersonal).toBe(true);
   });
 
-  it('RN-27 / US-23: entrenador solo consulta evolución de alumno con vínculo activo', async () => {
+  it('RN-29 / US-23: entrenador solo consulta evolución de alumno con vínculo activo', async () => {
     const sesRepo = new MemSesionRepo();
     const ejRepo = new MemEjRepo();
     const vincRepo = new MemVincRepo();

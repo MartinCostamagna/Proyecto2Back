@@ -112,7 +112,7 @@ describe('Sesiones e Historial HTTP (Supertest in-process)', () => {
       .expect(201);
     const sesionId = (sesionRes.body as { id: string }).id;
 
-    // Segunda sesión simultánea -> 409 (RN-17)
+    // Segunda sesión simultánea -> 409 (RN-19)
     await request(app.getHttpServer())
       .post('/api/sesiones/iniciar')
       .set('Authorization', `Bearer ${token}`)

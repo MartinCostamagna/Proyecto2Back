@@ -161,7 +161,7 @@ class MemRutinaRepo implements IRutinaRepository {
   }
 }
 
-describe('Vínculos y Asignaciones (US-10..US-14, RN-11..RN-15, RN-28..RN-32)', () => {
+describe('Vínculos y Asignaciones (US-10..US-14, RN-13..RN-17, RN-30..RN-34)', () => {
   let vinculoRepo: MemVinculoRepo;
   let asigRepo: MemAsignacionRepo;
   let userRepo: MemUserRepo;
@@ -269,8 +269,8 @@ describe('Vínculos y Asignaciones (US-10..US-14, RN-11..RN-15, RN-28..RN-32)', 
     );
   });
 
-  it('RN-12, RN-29, RN-30 y RN-31: flujo completo solicitar, aceptar, asignar y finalizar vínculo', async () => {
-    // Sin vínculo activo no puede asignar (RN-12)
+  it('RN-14, RN-31, RN-32 y RN-33: flujo completo solicitar, aceptar, asignar y finalizar vínculo', async () => {
+    // Sin vínculo activo no puede asignar (RN-14)
     await expect(
       asignar.execute(trainerAuth, {
         alumnoId: studentAuth.id,
@@ -282,12 +282,12 @@ describe('Vínculos y Asignaciones (US-10..US-14, RN-11..RN-15, RN-28..RN-32)', 
     const v = await solicitar.execute(trainerAuth, 'martin@demo.com');
     expect(v.estado).toBe('PENDIENTE');
 
-    // No se puede duplicar vínculo pendiente (RN-29)
+    // No se puede duplicar vínculo pendiente (RN-31)
     await expect(
       solicitar.execute(trainerAuth, 'martin@demo.com'),
     ).rejects.toThrow(DomainConflictError);
 
-    // El entrenador no puede aceptar su propia solicitud (RN-30)
+    // El entrenador no puede aceptar su propia solicitud (RN-32)
     await expect(aceptar.execute(trainerAuth, v.id)).rejects.toThrow(
       DomainForbiddenError,
     );
@@ -302,13 +302,13 @@ describe('Vínculos y Asignaciones (US-10..US-14, RN-11..RN-15, RN-28..RN-32)', 
     });
     expect(a1.estado).toBe('ACTIVA');
 
-    // Al finalizar el vínculo se finaliza la asignación dependiente (RN-31)
+    // Al finalizar el vínculo se finaliza la asignación dependiente (RN-33)
     await finalizar.execute(studentAuth, v.id);
     const activeAfter = await asigRepo.findActiveByAlumno(studentAuth.id);
     expect(activeAfter).toBeNull();
   });
 
-  it('RN-13, RN-14, RN-15 y RN-32: autogestión y reemplazo de asignación activa', async () => {
+  it('RN-15, RN-16, RN-17 y RN-34: autogestión y reemplazo de asignación activa', async () => {
     await expect(
       asignar.execute(dualAuth, {
         alumnoId: dualAuth.id,
@@ -334,7 +334,7 @@ describe('Vínculos y Asignaciones (US-10..US-14, RN-11..RN-15, RN-28..RN-32)', 
     expect((await asigRepo.findById(a1.id))?.estado).toBe('FINALIZADA');
   });
 
-  it('ListarVinculosUseCase y ObtenerAsignacionActivaUseCase retornan vistas enriquecidas y validan RN-32/404/403', async () => {
+  it('ListarVinculosUseCase y ObtenerAsignacionActivaUseCase retornan vistas enriquecidas y validan RN-34/404/403', async () => {
     const ejRepo = new MemEjRepo();
     const ej = Ejercicio.crear({
       id: 'e1',
@@ -358,7 +358,7 @@ describe('Vínculos y Asignaciones (US-10..US-14, RN-11..RN-15, RN-28..RN-32)', 
       userRepo,
     );
 
-    // No puede solicitar vínculo consigo mismo (RN-32) o con email inexistente
+    // No puede solicitar vínculo consigo mismo (RN-34) o con email inexistente
     await expect(solicitar.execute(dualAuth, dualAuth.email)).rejects.toThrow(
       DomainRuleViolationError,
     );

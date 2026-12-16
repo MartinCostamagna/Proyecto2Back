@@ -41,7 +41,7 @@ export class ConsultarHistorialVersionesUseCase {
 
     if (!esCreador && !alumnoEjecuto) {
       throw new DomainForbiddenError(
-        'Solo el creador de la rutina o los alumnos que ejecutaron sesiones sobre alguna de sus versiones pueden consultar el historial (RN-42).',
+        'Solo el creador de la rutina o los alumnos que ejecutaron sesiones sobre alguna de sus versiones pueden consultar el historial (RN-44).',
       );
     }
 

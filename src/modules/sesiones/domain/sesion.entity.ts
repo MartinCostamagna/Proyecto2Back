@@ -50,7 +50,7 @@ export interface RegistrarSerieInput {
 }
 
 /**
- * Aggregate root for a real workout session (RN-16..RN-23, RN-33..RN-36, RN-43..RN-44).
+ * Aggregate root for a real workout session (RN-18..RN-25, RN-35..RN-38, RN-45..RN-46).
  * Owns immutable EjercicioPlanificado snapshots and atomic SerieRegistrada logs.
  */
 export class SesionEntrenamiento {
@@ -171,7 +171,7 @@ export class SesionEntrenamiento {
     }
     if (this.estaFinalizada()) {
       throw new DomainConflictError(
-        'La sesión está finalizada y es un registro inmutable (RN-22).',
+        'La sesión está finalizada y es un registro inmutable (RN-24).',
       );
     }
   }
@@ -183,8 +183,8 @@ export class SesionEntrenamiento {
     if (!Number.isInteger(input.repeticiones) || input.repeticiones <= 0) {
       throw new DomainRuleViolationError(
         ejercicio.tipoRegistro === 'TIEMPO'
-          ? 'La duración en segundos debe ser un entero mayor a cero (RN-03, RN-20).'
-          : 'Las repeticiones deben ser un entero mayor a cero (RN-20).',
+          ? 'La duración en segundos debe ser un entero mayor a cero (RN-03, RN-22).'
+          : 'Las repeticiones deben ser un entero mayor a cero (RN-22).',
       );
     }
 
@@ -198,7 +198,7 @@ export class SesionEntrenamiento {
     const pesoKg = Number(input.pesoKg ?? 0);
     if (Number.isNaN(pesoKg) || pesoKg < 0) {
       throw new DomainRuleViolationError(
-        'El peso registrado (kg) no puede ser negativo (RN-20).',
+        'El peso registrado (kg) no puede ser negativo (RN-22).',
       );
     }
 
@@ -217,7 +217,7 @@ export class SesionEntrenamiento {
 
     if (!ejercicio.estaActivo()) {
       throw new DomainRuleViolationError(
-        `El ejercicio "${ejercicio.nombre}" está dado de baja y no puede registrarse (RN-04, RN-19, RN-43).`,
+        `El ejercicio "${ejercicio.nombre}" está dado de baja y no puede registrarse (RN-04, RN-21, RN-45).`,
       );
     }
 
@@ -286,7 +286,7 @@ export class SesionEntrenamiento {
     const fin = fechaFin ?? new Date();
     if (fin.getTime() < this.props.fechaInicio.getTime()) {
       throw new DomainRuleViolationError(
-        'La hora de fin de la sesión no puede ser anterior a la de inicio (RN-18).',
+        'La hora de fin de la sesión no puede ser anterior a la de inicio (RN-20).',
       );
     }
 
@@ -296,7 +296,7 @@ export class SesionEntrenamiento {
 
   /**
    * Derives unplanned exercises by checking which series lack an EjercicioPlanificado
-   * in this session (RN-44: derived, never persisted).
+   * in this session (RN-46: derived, never persisted).
    */
   obtenerEjerciciosNoPrevistosIds(): string[] {
     const planificadosSet = new Set(

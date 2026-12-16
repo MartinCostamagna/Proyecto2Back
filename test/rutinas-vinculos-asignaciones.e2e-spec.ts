@@ -138,7 +138,7 @@ describe('Rutinas, Vínculos y Asignaciones HTTP (Supertest in-process)', () => 
         ?.rutina.nombre,
     ).toBe('Fuerza Base');
 
-    // Al editar una rutina ya asignada, crea versión 2 (RN-39)
+    // Al editar una rutina ya asignada, crea versión 2 (RN-41)
     const editRes = await request(app.getHttpServer())
       .put(`/api/rutinas/${rutinaId}`)
       .set('Authorization', `Bearer ${trainer.token}`)
@@ -178,7 +178,7 @@ describe('Rutinas, Vínculos y Asignaciones HTTP (Supertest in-process)', () => 
       2,
     );
 
-    // Finalizar vínculo cancela la asignación activa (RN-31)
+    // Finalizar vínculo cancela la asignación activa (RN-33)
     await request(app.getHttpServer())
       .patch(`/api/vinculos/${vinculoId}/finalizar`)
       .set('Authorization', `Bearer ${student.token}`)

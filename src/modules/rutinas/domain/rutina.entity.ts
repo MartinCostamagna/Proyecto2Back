@@ -58,7 +58,7 @@ export interface RutinaProps {
 function buildValidatedDias(diasInput: DiaRutinaInput[]): DiaRutina[] {
   if (!diasInput || diasInput.length === 0) {
     throw new DomainRuleViolationError(
-      'Una rutina debe tener al menos un día o bloque (RN-05).',
+      'Una rutina debe tener al menos un día o bloque (RN-07).',
     );
   }
 
@@ -69,24 +69,24 @@ function buildValidatedDias(diasInput: DiaRutinaInput[]): DiaRutina[] {
     const nombreDia = d.nombre?.trim() ?? '';
     if (!nombreDia) {
       throw new DomainRuleViolationError(
-        'Cada día de la rutina debe tener un nombre (RN-05).',
+        'Cada día de la rutina debe tener un nombre (RN-07).',
       );
     }
     if (!Number.isInteger(d.orden) || d.orden <= 0) {
       throw new DomainRuleViolationError(
-        'La posición de cada día debe ser un entero positivo (RN-07).',
+        'La posición de cada día debe ser un entero positivo (RN-09).',
       );
     }
     if (dayOrders.has(d.orden)) {
       throw new DomainRuleViolationError(
-        'Los días de una versión no pueden tener posiciones repetidas (RN-07).',
+        'Los días de una versión no pueden tener posiciones repetidas (RN-09).',
       );
     }
     dayOrders.add(d.orden);
 
     if (!d.detalles || d.detalles.length === 0) {
       throw new DomainRuleViolationError(
-        `El día "${nombreDia}" debe contener al menos un detalle de ejercicio (RN-06).`,
+        `El día "${nombreDia}" debe contener al menos un detalle de ejercicio (RN-08).`,
       );
     }
 
@@ -101,19 +101,19 @@ function buildValidatedDias(diasInput: DiaRutinaInput[]): DiaRutina[] {
       }
       if (!Number.isInteger(det.orden) || det.orden <= 0) {
         throw new DomainRuleViolationError(
-          'La posición de cada ejercicio dentro de un día debe ser un entero positivo (RN-07).',
+          'La posición de cada ejercicio dentro de un día debe ser un entero positivo (RN-09).',
         );
       }
       if (detailOrders.has(det.orden)) {
         throw new DomainRuleViolationError(
-          `El día "${nombreDia}" tiene posiciones de ejercicio repetidas (RN-07).`,
+          `El día "${nombreDia}" tiene posiciones de ejercicio repetidas (RN-09).`,
         );
       }
       detailOrders.add(det.orden);
 
       if (!Number.isInteger(det.series) || det.series <= 0) {
         throw new DomainRuleViolationError(
-          'El número de series debe ser un entero mayor a cero (RN-08).',
+          'El número de series debe ser un entero mayor a cero (RN-10).',
         );
       }
       if (
@@ -121,7 +121,7 @@ function buildValidatedDias(diasInput: DiaRutinaInput[]): DiaRutina[] {
         det.repeticionesObjetivo <= 0
       ) {
         throw new DomainRuleViolationError(
-          'Las repeticiones o duración objetivo deben ser un entero mayor a cero (RN-08).',
+          'Las repeticiones o duración objetivo deben ser un entero mayor a cero (RN-10).',
         );
       }
 
@@ -129,7 +129,7 @@ function buildValidatedDias(diasInput: DiaRutinaInput[]): DiaRutina[] {
       if (det.rpe !== undefined && det.rpe !== null) {
         if (Number.isNaN(det.rpe) || det.rpe < 1 || det.rpe > 10) {
           throw new DomainRuleViolationError(
-            'El RPE debe estar entre 1 y 10 (RN-09).',
+            'El RPE debe estar entre 1 y 10 (RN-11).',
           );
         }
         rpe = Number(det.rpe);
@@ -171,7 +171,7 @@ function buildValidatedDias(diasInput: DiaRutinaInput[]): DiaRutina[] {
 
 /**
  * Aggregate root for Rutina (owns VersionRutina, DiaRutina, and DetalleEjercicio).
- * Enforces RN-05..RN-10 and RN-37..RN-42.
+ * Enforces RN-07..RN-12 and RN-39..RN-44.
  */
 export class Rutina {
   private constructor(private readonly props: RutinaProps) {}
@@ -186,7 +186,7 @@ export class Rutina {
     const nombre = params.nombre?.trim() ?? '';
     if (!nombre) {
       throw new DomainRuleViolationError(
-        'El nombre de la rutina es obligatorio (RN-05).',
+        'El nombre de la rutina es obligatorio (RN-07).',
       );
     }
 
@@ -250,7 +250,7 @@ export class Rutina {
     const vigente = this.props.versiones.find((v) => v.estado === 'VIGENTE');
     if (!vigente) {
       throw new DomainRuleViolationError(
-        'La rutina no posee una versión vigente (RN-39).',
+        'La rutina no posee una versión vigente (RN-41).',
       );
     }
     return vigente;
@@ -269,7 +269,7 @@ export class Rutina {
   }
 
   /**
-   * Edits the routine according to RN-10, RN-37, RN-38, RN-39, RN-40:
+   * Edits the routine according to RN-12, RN-39, RN-40, RN-41, RN-42:
    * - Only creator can edit.
    * - If never assigned, updates current vigente version in-place.
    * - Once assigned at least once, marks current vigente as HISTORICA and creates a new VIGENTE version.
@@ -282,14 +282,14 @@ export class Rutina {
   }): { versionCreada: boolean; numeroVersionVigente: number } {
     if (params.actorId !== this.props.creadorId) {
       throw new DomainForbiddenError(
-        'Solo el creador de la rutina puede modificarla (RN-10).',
+        'Solo el creador de la rutina puede modificarla (RN-12).',
       );
     }
 
     const nombre = params.nombre?.trim() ?? '';
     if (!nombre) {
       throw new DomainRuleViolationError(
-        'El nombre de la rutina es obligatorio (RN-05).',
+        'El nombre de la rutina es obligatorio (RN-07).',
       );
     }
 

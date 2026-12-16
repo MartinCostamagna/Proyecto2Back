@@ -49,7 +49,7 @@ export class ConsultarDetalleSesionUseCase {
     if (sesion.alumnoId !== actor.id) {
       if (!actor.roles.includes('ENTRENADOR')) {
         throw new DomainForbiddenError(
-          'No tiene permisos para ver esta sesión (RN-27).',
+          'No tiene permisos para ver esta sesión (RN-29).',
         );
       }
       const vinculado = await this.vinculoRepo.hasActiveLink(
@@ -58,7 +58,7 @@ export class ConsultarDetalleSesionUseCase {
       );
       if (!vinculado) {
         throw new DomainForbiddenError(
-          'Solo puede consultar sesiones de alumnos con vínculo activo (RN-27, US-21).',
+          'Solo puede consultar sesiones de alumnos con vínculo activo (RN-29, US-21).',
         );
       }
     }

@@ -104,7 +104,7 @@ const otherTrainer: AuthenticatedUser = {
   jti: 'j2',
 };
 
-describe('Rutinas y versionado (US-06..US-09, RN-05..RN-10, RN-37..RN-42)', () => {
+describe('Rutinas y versionado (US-06..US-09, RN-07..RN-12, RN-39..RN-44)', () => {
   let rutinaRepo: InMemoryRutinaRepo;
   let ejRepo: SimpleEjercicioRepo;
   let crear: CrearRutinaUseCase;
@@ -125,7 +125,7 @@ describe('Rutinas y versionado (US-06..US-09, RN-05..RN-10, RN-37..RN-42)', () =
     editar = new EditarRutinaUseCase(rutinaRepo, ejRepo);
   });
 
-  it('RN-05..RN-09: rechaza rutina inválida (sin días, orden duplicado, RPE fuera de rango)', async () => {
+  it('RN-07..RN-11: rechaza rutina inválida (sin días, orden duplicado, RPE fuera de rango)', async () => {
     await expect(
       crear.execute(trainer, { nombre: 'Vacía', dias: [] }),
     ).rejects.toThrow(DomainRuleViolationError);
@@ -152,7 +152,7 @@ describe('Rutinas y versionado (US-06..US-09, RN-05..RN-10, RN-37..RN-42)', () =
     ).rejects.toThrow(DomainRuleViolationError);
   });
 
-  it('RN-37, RN-39 y RN-10: edita en el lugar antes de asignar y versiona luego de asignar', async () => {
+  it('RN-39, RN-41 y RN-12: edita en el lugar antes de asignar y versiona luego de asignar', async () => {
     const creada = await crear.execute(trainer, {
       nombre: 'Fuerza',
       dias: [
@@ -172,7 +172,7 @@ describe('Rutinas y versionado (US-06..US-09, RN-05..RN-10, RN-37..RN-42)', () =
     });
     expect(creada.versionVigente).toBe(1);
 
-    // Otro entrenador no puede editar (RN-10)
+    // Otro entrenador no puede editar (RN-12)
     await expect(
       editar.execute(otherTrainer, creada.id, {
         nombre: 'Hack',
@@ -193,7 +193,7 @@ describe('Rutinas y versionado (US-06..US-09, RN-05..RN-10, RN-37..RN-42)', () =
       }),
     ).rejects.toThrow(DomainForbiddenError);
 
-    // Sin asignaciones: no crea versión 2 (RN-37)
+    // Sin asignaciones: no crea versión 2 (RN-39)
     const edit1 = await editar.execute(trainer, creada.id, {
       nombre: 'Fuerza v1 editada',
       dias: [
@@ -215,7 +215,7 @@ describe('Rutinas y versionado (US-06..US-09, RN-05..RN-10, RN-37..RN-42)', () =
     expect(edit1.versionVigente).toBe(1);
     expect(edit1.totalVersiones).toBe(1);
 
-    // Tras la primera asignación: genera versión 2 y deja v1 como histórica (RN-37, RN-39)
+    // Tras la primera asignación: genera versión 2 y deja v1 como histórica (RN-39, RN-41)
     rutinaRepo.assignedIds.add(creada.id);
     const edit2 = await editar.execute(trainer, creada.id, {
       nombre: 'Fuerza v2',
@@ -245,7 +245,7 @@ describe('Rutinas y versionado (US-06..US-09, RN-05..RN-10, RN-37..RN-42)', () =
     expect(historicas?.length).toBe(1);
   });
 
-  it('US-06..US-09 / RN-40..RN-42: lista rutinas, obtiene detalle, consulta historial de versiones y valida permisos/errores', async () => {
+  it('US-06..US-09 / RN-42..RN-44: lista rutinas, obtiene detalle, consulta historial de versiones y valida permisos/errores', async () => {
     const userRepo = new SimpleUsuarioRepo();
     await userRepo.save(
       Usuario.crear({

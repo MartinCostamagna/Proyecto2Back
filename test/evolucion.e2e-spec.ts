@@ -15,7 +15,7 @@ describe('Evolución HTTP (Supertest in-process)', () => {
     await app.close();
   });
 
-  it('US-22 / US-23 / RN-24..RN-27: calcula evolución, PRs y bloquea entrenador sin vínculo', async () => {
+  it('US-22 / US-23 / RN-26..RN-29: calcula evolución, PRs y bloquea entrenador sin vínculo', async () => {
     const regDual = await request(app.getHttpServer())
       .post('/api/auth/register')
       .send({
@@ -154,7 +154,7 @@ describe('Evolución HTTP (Supertest in-process)', () => {
     expect(evolBody.resumen.totalRecords).toBe(1);
     expect(evolBody.puntos[1].esRecordPersonal).toBe(true);
 
-    // Entrenador ajeno sin vínculo recibe 403 (RN-27)
+    // Entrenador ajeno sin vínculo recibe 403 (RN-29)
     await request(app.getHttpServer())
       .get(`/api/evolucion?ejercicioId=${ejId}&alumnoId=${sofiaId}`)
       .set('Authorization', `Bearer ${otroToken}`)
