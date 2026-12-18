@@ -57,7 +57,7 @@ export function buildCliDataSourceOptions(): DataSourceOptions {
   const common = {
     type: 'postgres' as const,
     synchronize: false,
-    entities: ['src/**/*.orm-entity{.ts,.js}'],
+    entities: ['src/**/*.orm-{entity,entities}{.ts,.js}'],
     migrations: ['src/database/migrations/*{.ts,.js}'],
     ssl: ssl ? { rejectUnauthorized: false } : false,
   };
